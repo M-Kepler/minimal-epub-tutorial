@@ -46,6 +46,36 @@ nav.xhtml ──目录链接→ chapter.xhtml
 
 关键区别：`manifest` 回答“包里有哪些出版物资源”，`spine` 回答“正文按什么顺序阅读”。资源在 ZIP 中存在，并不代表它自动进入阅读顺序。
 
+## `spine` 如何找到正文文件
+
+`spine` 中的 `itemref` 不直接保存文件路径。它的 `idref` 先引用 `manifest` 中某个 `item` 的 `id`，再通过该 `item` 的 `href` 定位实际文件：
+
+```text
+spine/itemref@idref
+  → manifest/item@id
+  → manifest/item@href
+  → 实际文件
+```
+
+当前示例中的对应关系是：
+
+```xml
+<manifest>
+  <item id="chapter" href="chapter.xhtml" media-type="application/xhtml+xml"/>
+</manifest>
+<spine>
+  <itemref idref="chapter"/>
+</spine>
+```
+
+解析过程如下：
+
+1. `idref="chapter"` 在同一个 `package.opf` 的 `manifest` 中查找 `id="chapter"`。
+2. 找到该清单项后读取 `href="chapter.xhtml"`。
+3. `href` 相对于 `package.opf` 所在目录解析。当前包文档位于 `EPUB/package.opf`，所以实际文件是 `EPUB/chapter.xhtml`。
+
+“相对于 `EPUB` 目录”只适用于当前目录布局；准确规则始终是“相对于 `package.opf` 所在目录”。例如 `href="text/chapter01.xhtml"` 在当前结构中会指向 `EPUB/text/chapter01.xhtml`。
+
 ## 为什么 ZIP 不能随便压
 
 EPUB 是 ZIP 容器，但有两条特殊规则：
